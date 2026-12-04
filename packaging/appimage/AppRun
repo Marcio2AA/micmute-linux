@@ -14,4 +14,8 @@ unset IFS
 
 # esquemas de cores BreezeLight/BreezeDark (usados no COSMIC)
 export XDG_DATA_DIRS="$HERE/usr/share:$dados"
+# A janela de configurações desenha em software: o AppImage não leva os drivers de
+# vídeo (OpenGL/EGL), e para uma janela simples isso não faz diferença.
+export QT_QUICK_BACKEND="${QT_QUICK_BACKEND:-software}"
+
 exec "$HERE/usr/bin/micmute" "$@"
