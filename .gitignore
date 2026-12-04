@@ -1,0 +1,8 @@
+/target
+/arch/src
+/arch/pkg
+/arch/*.pkg.tar.*
+result
+/AppDir
+*.AppImage
+.qmlls.ini

@@ -1,0 +1,61 @@
+# Gera o pacote do Arch (.pkg.tar.zst) e o AppImage num Arch Linux atualizado.
+# - Em todo push/pull request: só compila e guarda os arquivos como "artifacts".
+# - Numa tag v* (ex.: v1.1.0): também cria o Release no GitHub com os dois arquivos.
+name: Pacotes
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pacotes:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Dependências
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git rust \
+            qt6-base qt6-declarative qt6-wayland qt6-svg kirigami qqc2-desktop-style \
+            kglobalaccel libpulse breeze breeze-icons \
+            wget patchelf file fontconfig
+
+      - uses: actions/checkout@v4
+
+      - name: Testes
+        run: cargo test --locked -p micmute
+
+      - name: Pacote do Arch
+        run: |
+          useradd -m construtor
+          chown -R construtor .
+          cd arch
+          sudo -u construtor env QMAKE=qmake6 makepkg --noconfirm --nodeps
+          ls -la *.pkg.tar.zst
+
+      - name: AppImage
+        run: |
+          chown -R root .
+          ./packaging/build-appimage.sh
+          ls -la *.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: micmute-pacotes
+          path: |
+            arch/*.pkg.tar.zst
+            *.AppImage
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            arch/*.pkg.tar.zst
+            *.AppImage
+          generate_release_notes: true

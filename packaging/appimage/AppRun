@@ -1,0 +1,17 @@
+#!/bin/sh
+# Ponto de entrada do AppImage do MicMute.
+HERE="$(dirname "$(readlink -f "$0")")"
+dados="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+# Ícones Breeze mínimos da janela, só se o sistema não tiver o tema Breeze
+tem_breeze=nao
+IFS=:
+for d in $dados; do
+    [ -f "$d/icons/breeze/index.theme" ] && tem_breeze=sim
+done
+unset IFS
+[ "$tem_breeze" = nao ] && dados="$HERE/usr/share/micmute-icons:$dados"
+
+# esquemas de cores BreezeLight/BreezeDark (usados no COSMIC)
+export XDG_DATA_DIRS="$HERE/usr/share:$dados"
+exec "$HERE/usr/bin/micmute" "$@"

@@ -1,0 +1,29 @@
+# Pacote local do MicMute. Instalar com:  cd arch && makepkg -si
+pkgname=micmute
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Muta/desmuta o microfone com uma tecla de atalho global (COSMIC e KDE Plasma)"
+arch=('x86_64')
+license=('MIT')
+url="https://github.com/Marcio2AA/micmute-linux"
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'kirigami' 'qqc2-desktop-style'
+         'libpulse' 'pipewire-pulse' 'breeze-icons' 'breeze' 'fontconfig')
+optdepends=('kglobalaccel: atalho global no KDE Plasma')
+makedepends=('rust')
+options=('!lto' '!debug')
+
+_proj="$startdir/.."
+
+build() {
+  cd "$_proj"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$_proj"
+  install -Dm755 "$srcdir/target/release/micmute" "$pkgdir/usr/bin/micmute"
+  install -Dm755 "$srcdir/target/release/micmute-janela" "$pkgdir/usr/bin/micmute-janela"
+  install -Dm644 io.github.micmute.desktop "$pkgdir/usr/share/applications/io.github.micmute.desktop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/micmute/README.md"
+}

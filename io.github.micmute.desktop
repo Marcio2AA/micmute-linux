@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=MicMute
+GenericName=Mudo do microfone
+Comment=Muta/desmuta o microfone com uma tecla de atalho global
+Exec=micmute
+Icon=audio-input-microphone
+Terminal=false
+Categories=AudioVideo;Audio;Utility;Qt;
+Keywords=microfone;mudo;mute;mic;
+StartupNotify=false
+Actions=Alternar;
+
+[Desktop Action Alternar]
+Name=Mutar / desmutar agora
+Exec=micmute --alternar
