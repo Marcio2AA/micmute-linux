@@ -68,5 +68,9 @@ linuxdeploy-x86_64.AppImage --appdir AppDir \
 
 rm -rf AppDir/usr/qml/io   # cópia desnecessária do módulo do app (ver acima)
 
+# O QtNetwork puxa o Kerberos, que precisa da libcom_err. O linuxdeploy deixa essa lib
+# de fora por achar que todo sistema tem, mas nem todos têm (o NixOS, por exemplo).
+cp -L /usr/lib/libcom_err.so.2 AppDir/usr/lib/
+
 OUTPUT="$SAIDA" linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
 echo "Gerado: $SAIDA"
