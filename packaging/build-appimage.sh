@@ -50,6 +50,11 @@ done
 cp -rL /usr/lib/qt6/plugins/kf6 AppDir/usr/plugins/
 
 export QML_SOURCES_PATHS="$PWD/janela/qml:$PWD/packaging/appimage"
+# o módulo QML do próprio app fica dentro do binário; isto é só para o scanner achá-lo
+export QML_MODULES_PATHS="$PWD/target/cxxqt/qml_modules"
+# o strip do linuxdeploy é antigo e não entende as libs atuais (.relr.dyn); as do Arch
+# já vêm sem símbolos
+export NO_STRIP=1
 export EXTRA_QT_MODULES="waylandclient;svg"
 export EXTRA_PLATFORM_PLUGINS=$(cd /usr/lib/qt6/plugins/platforms && ls libqwayland*.so | paste -sd';')
 
@@ -60,6 +65,8 @@ linuxdeploy-x86_64.AppImage --appdir AppDir \
     --deploy-deps-only AppDir/usr/plugins/kf6 \
     --plugin qt \
     --custom-apprun packaging/appimage/AppRun
+
+rm -rf AppDir/usr/qml/io   # cópia desnecessária do módulo do app (ver acima)
 
 OUTPUT="$SAIDA" linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
 echo "Gerado: $SAIDA"
